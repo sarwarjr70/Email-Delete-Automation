@@ -1,0 +1,242 @@
+{
+  "name": "Email Delete",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                5
+              ],
+              "triggerAtHour": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9808540a-2755-4fe8-8417-405ed83ed82b",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "=id",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        592,
+        0
+      ],
+      "id": "c05be89d-25e9-497f-bace-5dfd1c87c66f",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "messageId": "={{ $json.id }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        928,
+        16
+      ],
+      "id": "a06d3186-8eea-476f-ade3-4676ce55459b",
+      "name": "Delete a message",
+      "webhookId": "646c8d21-a6c5-44ca-8ece-f68149a11ecc",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "67zIB3IZ8ZkloQU2",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        400,
+        0
+      ],
+      "id": "979648cd-2f28-417a-b0e8-b242b388c511",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": true,
+        "filters": {
+          "labelIds": [
+            "CATEGORY_PROMOTIONS"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        -160
+      ],
+      "id": "18082516-c388-44cd-9f27-e6796246d073",
+      "name": "Promotions",
+      "webhookId": "1c9f5ede-8b21-412b-adad-d8b99a246d2a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "67zIB3IZ8ZkloQU2",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": true,
+        "filters": {
+          "labelIds": [
+            "CATEGORY_SOCIAL"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        192
+      ],
+      "id": "d81c573b-d091-4f2b-9282-df161f1df06d",
+      "name": "Social",
+      "webhookId": "1c9f5ede-8b21-412b-adad-d8b99a246d2a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "67zIB3IZ8ZkloQU2",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": true,
+        "filters": {
+          "sender": "Steam"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        16
+      ],
+      "id": "a6511577-5aaf-479b-b406-e055aff3f60c",
+      "name": "Steam",
+      "webhookId": "1c9f5ede-8b21-412b-adad-d8b99a246d2a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "67zIB3IZ8ZkloQU2",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Promotions",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Social",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Steam",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Delete a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Promotions": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Social": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Steam": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "db437faf-0017-4c71-a793-01d3fd192483",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5b2429ee90e24cf5c3c315b7fe8b054789cd32fdc3a6e9c57cc94fc5f7592ebc"
+  },
+  "id": "rby6TO1u3RdpwKKT",
+  "tags": []
+}
